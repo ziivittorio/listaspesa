@@ -61,6 +61,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finish());
+        }
+
+        @JavascriptInterface
         public void openUrl(String url) {
             if (url != null && url.startsWith("https://")) {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -117,6 +122,15 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             js("window.__cfgMsg('Operazione sul file non riuscita.',true)");
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript(
+                "typeof window.__back==='function'?(window.__back(),1):0",
+                v -> {
+                    if ("0".equals(v)) finish();
+                });
     }
 
     @Override

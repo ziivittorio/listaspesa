@@ -87,6 +87,7 @@ li:not(.done) .n{color:var(--ink-i,var(--ink))}
 .pv{padding:8px 12px;border:1px dashed var(--line);border-radius:10px}
 .btn,.az{background:var(--brand);color:#fff;border-color:var(--brand)}
 .az[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.ex{width:auto;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:0 18px;border-radius:26px;font-size:16px;font-weight:700;background:var(--brand);color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -135,6 +136,7 @@ li:not(.done) .n{color:var(--ink-i,var(--ink))}
 <button type="button" class="btn go" id="save">Salva articolo</button>
 </form>
 <footer class="ft"><span id="vn"></span></footer>
+<button type="button" class="fab ex" id="eb" hidden>Esci dall’app</button>
 </main>
 <script>
 (function(){
@@ -314,7 +316,11 @@ render();
 })();
 </script>
 <script>
-(function(){var A=window.Android,v=document.getElementById("vn");v.textContent=A?"Versione "+A.getVersionName():"Versione web"})();
+(function(){var A=window.Android,v=document.getElementById("vn");v.textContent=A?"Versione "+A.getVersionName():"Versione web";
+var eb=document.getElementById("eb"),tm;
+window.__back=function(){eb.hidden=false;clearTimeout(tm);tm=setTimeout(function(){eb.hidden=true},5000)};
+eb.onclick=function(){if(A&&A.exitApp)A.exitApp()};
+})();
 </script>
 </body>
 </html>
