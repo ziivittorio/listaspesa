@@ -111,14 +111,14 @@ li.done .l1 .tx .n{color:#9aa5a0}
 <div class="tabbar"><div id="nt"></div><div class="tabs" id="tabs" role="tablist"></div></div>
 <div class="sw" id="sw" hidden><span class="s">Negozi</span><div class="tabs" id="st" role="tablist"></div></div>
 <section id="view"></section>
-<button type="button" class="fab" id="cf" aria-label="Configurazione" aria-pressed="false">⚙</button>
+<button type="button" class="fab" id="cf" aria-label="Configurazione" aria-pressed="false">âš™</button>
 <section class="cfg" id="cfg" hidden>
 <h2>Configurazione</h2>
 <fieldset class="im ap"><legend>Aspetto</legend>
 <label>Colore sfondo <input type="color" id="abg" value="#eef3ef"></label>
 <label>Colore caratteri articoli <input type="color" id="aink" value="#17261f"></label>
 <label class="rg">Dimensione caratteri articoli: <b id="afv">16</b> px <input type="range" id="afs" min="13" max="30" step="1" value="16"></label>
-<div class="pv"><div class="n">Latte intero</div><div class="s">Latticini · Conad</div></div>
+<div class="pv"><div class="n">Latte intero</div><div class="s">Latticini Â· Conad</div></div>
 <button type="button" class="btn" id="ars">Ripristina aspetto</button>
 </fieldset>
 <div class="cg">
@@ -126,6 +126,7 @@ li.done .l1 .tx .n{color:#9aa5a0}
 <button type="button" class="btn" id="mf">Importa da file</button>
 <button type="button" class="btn" id="xt">Esporta come testo</button>
 <button type="button" class="btn" id="mt">Importa testo</button>
+<button type="button" class="btn" id="xl" style="grid-column:1/-1">Esporta lista da comprare</button>
 </div>
 <fieldset class="im"><legend>Quando importi</legend>
 <label><input type="radio" name="im" value="m" checked> Unisci alla lista</label>
@@ -150,7 +151,7 @@ li.done .l1 .tx .n{color:#9aa5a0}
 <div class="act"><button type="button" class="btn" id="ann">Annulla</button><button type="button" class="btn go" id="save">Salva articolo</button></div>
 </form>
 <footer class="ft"><span id="vn"></span></footer>
-<button type="button" class="fab ex" id="eb" hidden>Esci dall’app</button>
+<button type="button" class="fab ex" id="eb" hidden>Esci dallâ€™app</button>
 </main>
 <script>
 (function(){
@@ -173,7 +174,7 @@ var li=h("li","det");
 var same=items.filter(function(i){return key(i)===key(it)}).sort(function(a,b){return (a.price==null)-(b.price==null)||a.price-b.price});
 var best=same.filter(function(i){return i.price!=null})[0];
 li.appendChild(h("div","s","Negozi per "+it.name));
-same.forEach(function(i){var r=h("div","dr");r.appendChild(h("span","",i.store||"Negozio non indicato"));var p=h("b","",i.price!=null?eur.format(i.price):"Prezzo non indicato");r.appendChild(p);if(i===best&&same.length>1)r.appendChild(h("span","bt","più economico"));li.appendChild(r)});
+same.forEach(function(i){var r=h("div","dr");r.appendChild(h("span","",i.store||"Negozio non indicato"));var p=h("b","",i.price!=null?eur.format(i.price):"Prezzo non indicato");r.appendChild(p);if(i===best&&same.length>1)r.appendChild(h("span","bt","piÃ¹ economico"));li.appendChild(r)});
 if(same.length===1)li.appendChild(h("div","s","Un solo negozio. Con Duplica puoi aggiungere lo stesso articolo in un altro negozio."));
 return li;
 }
@@ -189,7 +190,7 @@ var tx=h("div","tx");tx.appendChild(h("div","n",it.name));
 tx.tabIndex=0;tx.setAttribute("role","button");tx.setAttribute("aria-expanded",open===key(it));
 tx.onclick=function(){open=open===key(it)?null:key(it);render()};
 tx.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tx.click()}};
-if(isBest(it)){var bd=h("div");bd.style.marginTop="3px";bd.appendChild(h("span","bt","più economico"));tx.appendChild(bd)}
+if(isBest(it)){var bd=h("div");bd.style.marginTop="3px";bd.appendChild(h("span","bt","piÃ¹ economico"));tx.appendChild(bd)}
 l1.appendChild(tx);li.appendChild(l1);
 var l2=h("div","l2");
 if(del===it){
@@ -210,7 +211,7 @@ pi.onkeydown=function(e){if(e.key==="Enter")pi.blur()};
 var dp=h("button","del");dp.type="button";dp.setAttribute("aria-label","Duplica "+it.name);dp.title="Duplica";
 dp.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 dp.onclick=function(){dup(it)};
-var x=h("button","del","×");x.type="button";x.setAttribute("aria-label","Elimina "+it.name);
+var x=h("button","del","Ã—");x.type="button";x.setAttribute("aria-label","Elimina "+it.name);
 x.onclick=function(){del=it;render()};
 var ct=h("span","st",it.cat);ct.title=it.cat;st.title=it.store||"";
 l2.appendChild(cb);l2.appendChild(ct);l2.appendChild(st);l2.appendChild(pi);l2.appendChild(dp);l2.appendChild(x);
@@ -247,11 +248,11 @@ var ul=h("ul");
 if(tab==="buy"){
 var list=items.filter(function(i){return i.buy});if(az)list.sort(cmp);
 var tot=list.reduce(function(s,i){return s+(i.price||0)},0),got=list.filter(function(i){return i.got}).length;
-var sum=h("div","sum");var l=h("span");l.innerHTML="";l.appendChild(document.createTextNode(list.length-got+" da prendere · totale "));l.appendChild(h("b","",eur.format(tot)));sum.appendChild(l);
+var sum=h("div","sum");var l=h("span");l.innerHTML="";l.appendChild(document.createTextNode(list.length-got+" da prendere Â· totale "));l.appendChild(h("b","",eur.format(tot)));sum.appendChild(l);
 if(got){var c=h("button","btn","Togli i presi");c.onclick=function(){items.forEach(function(i){if(i.buy&&i.got){i.buy=false;i.got=false}});save();render()};sum.appendChild(c)}
 if(list.length)v.appendChild(sum);
 list.forEach(function(i){ul.appendChild(row(i,"buy"))});
-if(!list.length)ul.appendChild(h("li","empty",items.length?"Niente da comprare. Spunta un prodotto in una categoria.":"La lista è vuota. Tocca + Nuovo per aggiungere il primo articolo."));
+if(!list.length)ul.appendChild(h("li","empty",items.length?"Niente da comprare. Spunta un prodotto in una categoria.":"La lista Ã¨ vuota. Tocca + Nuovo per aggiungere il primo articolo."));
 }else{
 v.appendChild(h("p","hint","Spunta i prodotti da mettere in Da comprare. Tocca un nome per vedere i negozi."));
 var isS=tab.slice(0,2)==="s:";items.filter(function(i){return tab==="all"||(isS?i.store===tab.slice(2):i.cat===tab)}).sort(cmp).forEach(function(i){ul.appendChild(row(i,tab==="all"?"all":isS?"store":"cat"))});
@@ -287,7 +288,7 @@ var p=typeof x.price==="number"&&isFinite(x.price)&&x.price>=0?x.price:null;
 out.push({id:Date.now()+Math.random(),name:x.name.trim(),cat:typeof x.cat==="string"&&x.cat.trim()?x.cat.trim():"Altro",price:p,store:typeof x.store==="string"?x.store.trim():"",buy:!!x.buy,got:!!x.got});
 });return out}
 function imp(text){
-var d;try{d=JSON.parse(text)}catch(e){cm("Il testo non è valido.",true);return}
+var d;try{d=JSON.parse(text)}catch(e){cm("Il testo non Ã¨ valido.",true);return}
 var list=norm(Array.isArray(d)?d:d&&d.items);
 if(!list.length){cm("Nessun articolo trovato.",true);return}
 var rep=document.querySelector('input[name="im"]:checked').value==="r";
@@ -337,6 +338,21 @@ var t=data(),a=$("ct");a.value=t;a.focus();a.select();
 try{navigator.clipboard.writeText(t).then(function(){cm("Testo copiato negli appunti.")},function(){cm("Testo pronto: copialo dal campo.")})}catch(e){cm("Testo pronto: copialo dal campo.")}
 };
 $("mt").onclick=function(){var t=$("ct").value.trim();if(!t){cm("Incolla prima il testo nel campo.",true);return}imp(t)};
+$("xl").onclick=function(){
+var l=items.filter(function(i){return i.buy});
+if(!l.length){cm("Non câ€™Ã¨ niente da comprare.",true);return}
+var N="Senza negozio",g={};
+l.forEach(function(i){var s=i.store||N;(g[s]=g[s]||[]).push(i)});
+var names=Object.keys(g).sort(function(a,b){if(a===N)return 1;if(b===N)return -1;return a.localeCompare(b,"it",{sensitivity:"base"})});
+var out=["Lista della spesa del "+new Date().toLocaleDateString("it-IT")],tot=0;
+names.forEach(function(s){
+out.push("",s.toUpperCase());
+g[s].sort(cmp).forEach(function(i){out.push("- "+i.name+(i.price!=null?" ("+eur.format(i.price)+")":""));tot+=i.price||0});
+});
+out.push("","Totale: "+eur.format(tot));
+var t=out.join("\n"),a=$("ct");a.value=t;a.focus();a.select();
+try{navigator.clipboard.writeText(t).then(function(){cm("Elenco copiato negli appunti.")},function(){cm("Elenco pronto: copialo dal campo.")})}catch(e){cm("Elenco pronto: copialo dal campo.")}
+};
 render();
 })();
 </script>
