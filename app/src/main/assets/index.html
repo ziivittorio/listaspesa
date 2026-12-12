@@ -51,7 +51,7 @@ li.done .n{text-decoration:line-through;color:var(--muted)}
 li.det{flex-direction:column;align-items:stretch;gap:6px;background:var(--bg)}
 .dr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bt{font-size:12px;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:1px 8px;font-weight:700}
-.pi{width:80px;flex:none;text-align:right;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:700;font-size:15px}
+.pi{width:80px;flex:none;text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:700;font-size:15px}
 .del{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
 .empty{padding:26px 16px;text-align:center;color:var(--muted);display:block}
 .hint{font-size:13px;color:var(--muted);margin:0 2px 8px}
@@ -88,6 +88,20 @@ li:not(.done) .n{color:var(--ink-i,var(--ink))}
 .btn,.az{background:var(--brand);color:#fff;border-color:var(--brand)}
 .az[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
 .ex{width:auto;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:0 18px;border-radius:26px;font-size:16px;font-weight:700;background:var(--brand);color:#fff}
+li.card{flex-direction:column;align-items:stretch;gap:8px}
+.l1 .tx{width:100%;flex:none}
+.l2{display:flex;align-items:center;gap:8px;width:100%}
+.l2 .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs,16px);color:var(--ink-i,var(--ink));background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 8px}
+.l1 .tx{background:#000;border-radius:8px;padding:8px 10px}
+.l1 .tx .n{color:var(--ink-i,#fff)}
+li.done .l1 .tx .n{color:#9aa5a0}
+.l1 .tx .s{color:#c9d1cd}
+.dq{flex:1;font-weight:700}
+.btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.act{display:flex;gap:10px;margin-top:6px}
+.act .btn{padding:12px 18px;font-size:17px}
+.act .go{flex:1;width:auto;margin-top:0}
+.l2 .st,.l1 .tx{text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -133,14 +147,14 @@ li:not(.done) .n{color:var(--ink-i,var(--ink))}
 <label class="flag"><input type="checkbox" id="fb" checked> Da comprare</label>
 <datalist id="cl"></datalist><datalist id="sl"></datalist>
 <div class="msg" id="msg" role="status"></div>
-<button type="button" class="btn go" id="save">Salva articolo</button>
+<div class="act"><button type="button" class="btn" id="ann">Annulla</button><button type="button" class="btn go" id="save">Salva articolo</button></div>
 </form>
 <footer class="ft"><span id="vn"></span></footer>
 <button type="button" class="fab ex" id="eb" hidden>Esci dall’app</button>
 </main>
 <script>
 (function(){
-var KEY="listaspesa:v2",items=[],az=false,tab="buy",open=null;
+var KEY="listaspesa:v2",items=[],az=false,tab="buy",open=null,del=null,prev="buy";
 try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){items=d.items||[];az=!!d.az}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items,az:az}))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
@@ -166,24 +180,29 @@ return li;
 function stores(){var m={};items.forEach(function(i){if(i.store)m[i.store]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"it",{sensitivity:"base"})})}
 function dup(it){
 $("fn").value=it.name;$("fc").value=it.cat;$("fp").value=it.price!=null?it.price.toFixed(2).replace(".",","):"";$("fs").value=it.store||"";$("fb").checked=!!it.buy;
-msg("");tab="new";render();$("fn").focus();$("fn").select();
+msg("");if(tab!=="new")prev=tab;tab="new";render();$("fn").focus();$("fn").select();
 }
 function row(it,mode){
-var li=h("li",it.got&&mode==="buy"?"done":"");
-var lab=h("div","lab");var cb=h("input");cb.type="checkbox";
-cb.checked=mode==="buy"?!!it.got:!!it.buy;
-cb.onchange=function(){if(mode==="buy")it.got=cb.checked;else{it.buy=cb.checked;it.got=false}save();render()};
-var tx=h("span","tx");tx.appendChild(h("div","n",it.name));
+var li=h("li","card"+(it.got&&mode==="buy"?" done":""));
+var l1=h("div","l1");
+var tx=h("div","tx");tx.appendChild(h("div","n",it.name));
 tx.tabIndex=0;tx.setAttribute("role","button");tx.setAttribute("aria-expanded",open===key(it));
 tx.onclick=function(){open=open===key(it)?null:key(it);render()};
 tx.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tx.click()}};
-var sub=[];if(mode!=="cat")sub.push(it.cat);if(it.store&&mode!=="store")sub.push(it.store);
-if(sub.length)tx.appendChild(h("div","s",sub.join(" · ")));
 if(isBest(it)){var bd=h("div");bd.style.marginTop="3px";bd.appendChild(h("span","bt","più economico"));tx.appendChild(bd)}
-lab.appendChild(cb);lab.appendChild(tx);
-
-var x=h("button","del","×");x.setAttribute("aria-label","Elimina "+it.name);
-x.onclick=function(){items=items.filter(function(i){return i!==it});save();render()};
+l1.appendChild(tx);li.appendChild(l1);
+var l2=h("div","l2");
+if(del===it){
+l2.appendChild(h("span","dq","Eliminare questo articolo?"));
+var no=h("button","btn","Annulla");no.type="button";no.onclick=function(){del=null;render()};
+var yes=h("button","btn danger","Elimina");yes.type="button";yes.onclick=function(){items=items.filter(function(i){return i!==it});del=null;save();render()};
+l2.appendChild(no);l2.appendChild(yes);
+}else{
+var cb=h("input");cb.type="checkbox";
+cb.setAttribute("aria-label",mode==="buy"?"Preso: "+it.name:"Da comprare: "+it.name);
+cb.checked=mode==="buy"?!!it.got:!!it.buy;
+cb.onchange=function(){if(mode==="buy")it.got=cb.checked;else{it.buy=cb.checked;it.got=false}save();render()};
+var st=h("span","st",it.store||"");
 var pi=h("input","pi");pi.type="text";pi.inputMode="decimal";pi.placeholder="Prezzo";pi.setAttribute("aria-label","Prezzo di "+it.name);
 pi.value=it.price!=null?it.price.toFixed(2).replace(".",","):"";
 pi.onchange=function(){var p=parseFloat(pi.value.replace(",","."));it.price=isFinite(p)&&p>=0?p:null;save();render()};
@@ -191,7 +210,12 @@ pi.onkeydown=function(e){if(e.key==="Enter")pi.blur()};
 var dp=h("button","del");dp.type="button";dp.setAttribute("aria-label","Duplica "+it.name);dp.title="Duplica";
 dp.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 dp.onclick=function(){dup(it)};
-li.appendChild(lab);li.appendChild(pi);li.appendChild(dp);li.appendChild(x);
+var x=h("button","del","×");x.type="button";x.setAttribute("aria-label","Elimina "+it.name);
+x.onclick=function(){del=it;render()};
+var ct=h("span","st",it.cat);ct.title=it.cat;st.title=it.store||"";
+l2.appendChild(cb);l2.appendChild(ct);l2.appendChild(st);l2.appendChild(pi);l2.appendChild(dp);l2.appendChild(x);
+}
+li.appendChild(l2);
 var fr=document.createDocumentFragment();fr.appendChild(li);if(open===key(it))fr.appendChild(detail(it));return fr;
 }
 function fill(box,inp,list){
@@ -207,7 +231,7 @@ function render(){
 var cs=cats();var ss=stores();if(tab!=="buy"&&tab!=="all"&&tab!=="new"&&tab!=="cfg"&&cs.indexOf(tab)<0&&!(tab.slice(0,2)==="s:"&&ss.indexOf(tab.slice(2))>=0))tab="buy";
 var tb=$("tabs");tb.innerHTML="";$("nt").innerHTML="";
 var nb=items.filter(function(i){return i.buy}).length;
-function mk(id,label,cls,box){var b=h("button","tab "+(cls||""),label);b.setAttribute("role","tab");if(id==="cfg")b.setAttribute("aria-label","Configurazione");b.setAttribute("aria-selected",tab===id);b.onclick=function(){if(id==="new")clearForm();tab=id;render();if(id==="new")$("fn").focus()};(box||(id==="new"||id==="cfg"?$("nt"):tb)).appendChild(b)}
+function mk(id,label,cls,box){var b=h("button","tab "+(cls||""),label);b.setAttribute("role","tab");if(id==="cfg")b.setAttribute("aria-label","Configurazione");b.setAttribute("aria-selected",tab===id);b.onclick=function(){if(id==="new"){clearForm();if(tab!=="new")prev=tab}tab=id;render();if(id==="new")$("fn").focus()};(box||(id==="new"||id==="cfg"?$("nt"):tb)).appendChild(b)}
 mk("buy","Da comprare"+(nb?" "+nb:""));
 mk("all","Tutti"+(items.length?" "+items.length:""));
 cs.forEach(function(c){mk(c,c)});
@@ -249,6 +273,7 @@ if(az)items.sort(cmp);save();
 clearForm();
 msg("Salvato: "+n);render();$("fn").focus();
 };
+$("ann").onclick=function(){clearForm();tab=prev||"buy";render()};
 $("fn").oninput=function(){msg("")};
 ["fn","fc","fp","fs"].forEach(function(i){$(i).addEventListener("input",function(){this.style.borderColor=""})});
 $("fc").oninput=chips;$("fs").oninput=chips;
